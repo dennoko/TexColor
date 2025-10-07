@@ -1,5 +1,6 @@
 using UnityEngine;
 using Unity.Collections;
+using Unity.Collections;
 
 namespace TexColor.Editor
 {
@@ -8,8 +9,7 @@ namespace TexColor.Editor
         public static byte[] GetRGBA32Bytes(Texture2D tex)
         {
             var readable = EnsureReadable(tex);
-            NativeArray<byte> data = readable.GetRawTextureData<byte>();
-            return data.ToArray();
+            return readable.GetRawTextureData<byte>().ToArray();
         }
 
         public static Texture2D EnsureReadable(Texture2D tex)
