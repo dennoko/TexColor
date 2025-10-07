@@ -25,6 +25,24 @@ namespace TexColor.Editor
             float valScale
         );
 
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "tc_process_gamma")]
+        private static extern int tc_process_gamma_internal(
+            int width,
+            int height,
+            IntPtr inRGBA,
+            IntPtr outRGBA,
+            float gammaPower
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "tc_process_tonecurve")]
+        private static extern int tc_process_tonecurve_internal(
+            int width,
+            int height,
+            IntPtr inRGBA,
+            IntPtr outRGBA,
+            IntPtr lut256
+        );
+
         public static string GetVersion()
         {
             try
@@ -71,6 +89,61 @@ namespace TexColor.Editor
             {
                 inHandle.Free();
                 outHandle.Free();
+            }
+        }
+
+        public static bool ProcessGamma(byte[] inputRGBA, byte[] outputRGBA, int width, int height, float gammaPower)
+        {
+            if (inputRGBA == null) throw new ArgumentNullException(nameof(inputRGBA));
+            if (outputRGBA == null) throw new ArgumentNullException(nameof(outputRGBA));
+            if (inputRGBA.Length != width * height * 4) throw new ArgumentException("input size mismatch");
+            if (outputRGBA.Length != width * height * 4) throw new ArgumentException("output size mismatch");
+
+            var inHandle = GCHandle.Alloc(inputRGBA, GCHandleType.Pinned);
+            var outHandle = GCHandle.Alloc(outputRGBA, GCHandleType.Pinned);
+            try
+            {
+                try
+                {
+                    int rc = tc_process_gamma_internal(width, height, inHandle.AddrOfPinnedObject(), outHandle.AddrOfPinnedObject(), gammaPower);
+                    return rc == 0;
+                }
+                catch (DllNotFoundException) { return false; }
+                catch (EntryPointNotFoundException) { return false; }
+            }
+            finally
+            {
+                inHandle.Free();
+                outHandle.Free();
+            }
+        }
+
+        public static bool ProcessToneCurve(byte[] inputRGBA, byte[] outputRGBA, int width, int height, byte[] lut256)
+        {
+            if (inputRGBA == null) throw new ArgumentNullException(nameof(inputRGBA));
+            if (outputRGBA == null) throw new ArgumentNullException(nameof(outputRGBA));
+            if (lut256 == null || lut256.Length != 256) throw new ArgumentException("lut256 must be 256 bytes");
+            if (inputRGBA.Length != width * height * 4) throw new ArgumentException("input size mismatch");
+            if (outputRGBA.Length != width * height * 4) throw new ArgumentException("output size mismatch");
+
+            var inHandle = GCHandle.Alloc(inputRGBA, GCHandleType.Pinned);
+            var outHandle = GCHandle.Alloc(outputRGBA, GCHandleType.Pinned);
+            var lutHandle = GCHandle.Alloc(lut256, GCHandleType.Pinned);
+            try
+            {
+                try
+                {
+                    int rc = tc_process_tonecurve_internal(width, height, inHandle.AddrOfPinnedObject(), outHandle.AddrOfPinnedObject(), lutHandle.AddrOfPinnedObject());
+                    return rc == 0;
+                }
+                catch (DllNotFoundException) { return false; }
+                catch (EntryPointNotFoundException) { return false; }
+            }
+            finally
+            {
+                inHandle.Free();
+                outHandle.Free();
+                lutHandle.Free();
             }
         }
     }

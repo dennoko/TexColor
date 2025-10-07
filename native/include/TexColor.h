@@ -36,4 +36,24 @@ TC_API int tc_process_hsv(
     float valScale
 );
 
+// Apply gamma power to RGB channels (A unchanged): out = in^gammaPower in linearized [0,1] domain.
+// - gammaPower: typical 0.1..4.0, 1.0 = no change
+TC_API int tc_process_gamma(
+  int width,
+  int height,
+  const uint8_t* inRGBA,
+  uint8_t* outRGBA,
+  float gammaPower
+);
+
+// Apply tone curve via 256-entry LUT to RGB (A unchanged). LUT values are 0..255 mapping.
+// - lut256: pointer to 256-byte array
+TC_API int tc_process_tonecurve(
+  int width,
+  int height,
+  const uint8_t* inRGBA,
+  uint8_t* outRGBA,
+  const uint8_t* lut256
+);
+
 }

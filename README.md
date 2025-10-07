@@ -19,6 +19,7 @@ Quick Start
 Current Status (Phase 1)
 - Implemented tc_get_version and tc_process_hsv (RGBA32 8-bit) pipeline
 - Editor UI with HSV sliders and live preview for Texture2D assets
+- Added Gamma (tc_process_gamma) and Tone Curve (tc_process_tonecurve) processing
 - Save-as-new texture into Assets
 
 What to copy into Unity
@@ -65,7 +66,7 @@ Unity にコピーするフォルダ
 - ビルドした TexColor.dll を Assets/TexColor/Plugins/x86_64 に配置（未配置の場合）
 
 今後のロードマップ（抜粋）
-- ガンマとトーンカーブ（LUT）を DLL に追加
+- ガンマとトーンカーブ（LUT）: 実装済み（UI/パイプライン統合も完了）
 - マスク適用とカラーレンジ・ピッカー
 - アンシャープマスクとデノイズ
 - 非破壊レイヤーワークフロー
